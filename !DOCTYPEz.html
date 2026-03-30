@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>yan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #080810;
+      --card: rgba(255,255,255,0.04);
+      --card-border: rgba(255,255,255,0.07);
+      --card-hover: rgba(255,255,255,0.07);
+      --accent: #7c6aff;
+      --accent2: #ff6ab0;
+      --accent3: #6affda;
+      --text: #e8e8f0;
+      --muted: #6b6b80;
+      --glow: rgba(124,106,255,0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* animated bg */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 20%, rgba(124,106,255,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 50% at 80% 80%, rgba(255,106,176,0.06) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 60% 10%, rgba(106,255,218,0.04) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 60px 20px 80px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* profile */
+    .profile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 48px;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .avatar-ring {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
+      animation: spin 6s linear infinite;
+    }
+
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #14141e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      overflow: hidden;
+    }
+
+    .avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .status-dot {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 14px;
+      height: 14px;
+      background: #3ddc84;
+      border-radius: 50%;
+      border: 2.5px solid var(--bg);
+      animation: pulse 2s ease infinite;
+    }
+
+    .username {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #fff 0%, rgba(255,255,255,0.7) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .bio {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 6px;
+      text-align: center;
+      max-width: 300px;
+      line-height: 1.6;
+    }
+
+    .badges {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--muted);
+      letter-spacing: 0.3px;
+    }
+
+    .badge.accent { border-color: rgba(124,106,255,0.4); color: var(--accent); background: rgba(124,106,255,0.08); }
+    .badge.pink { border-color: rgba(255,106,176,0.4); color: var(--accent2); background: rgba(255,106,176,0.08); }
+    .badge.green { border-color: rgba(61,220,132,0.4); color: #3ddc84; background: rgba(61,220,132,0.08); }
+
+    /* sections */
+    .section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+      margin-top: 32px;
+      padding-left: 2px;
+    }
+
+    /* cards grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid.single { grid-template-columns: 1fr; }
+    .grid.three { grid-template-columns: 1fr 1fr 1fr; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      color: var(--text);
+      display: block;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .card:hover {
+      background: var(--card-hover);
+      border-color: rgba(255,255,255,0.12);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+
+    .card:hover::before { opacity: 1; }
+
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .card-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* discord card */
+    .discord-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .discord-card:hover {
+      background: var(--card-hover);
+      border-color: rgba(88,101,242,0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(88,101,242,0.1);
+    }
+
+    .discord-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #5865f2, #7289da);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .discord-info { flex: 1; }
+    .discord-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; }
+    .discord-status { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .discord-badge {
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 20px;
+      background: rgba(88,101,242,0.15);
+      border: 1px solid rgba(88,101,242,0.3);
+      color: #7289da;
+    }
+
+    /* music card */
+    .music-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      transition: all 0.2s ease;
+    }
+
+    .music-card:hover {
+      background: var(--card-hover);
+      transform: translateY(-2px);
+    }
+
+    .music-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .music-art {
+      width: 46px;
+      height: 46px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #ff6ab0, #7c6aff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      animation: albumSpin 8s linear infinite;
+    }
+
+    .music-info { flex: 1; min-width: 0; }
+    .music-track { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .music-artist { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .music-playing {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 16px;
+    }
+
+    .bar {
+      width: 3px;
+      background: var(--accent);
+      border-radius: 2px;
+      animation: musicBar 1s ease infinite;
+    }
+
+    .bar:nth-child(1) { animation-delay: 0s; height: 6px; }
+    .bar:nth-child(2) { animation-delay: 0.2s; height: 10px; }
+    .bar:nth-child(3) { animation-delay: 0.4s; height: 14px; }
+    .bar:nth-child(4) { animation-delay: 0.1s; height: 8px; }
+    .bar:nth-child(5) { animation-delay: 0.3s; height: 12px; }
+
+    .progress-bar {
+      height: 3px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 45%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 2px;
+      animation: progressAnim 180s linear infinite;
+    }
+
+    /* roblox card */
+    .roblox-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .roblox-card:hover {
+      background: var(--card-hover);
+      border-color: rgba(255,255,255,0.15);
+      transform: translateY(-2px);
+    }
+
+    .roblox-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #e8192c, #ff4757);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .roblox-stats {
+      display: flex;
+      gap: 16px;
+      margin-top: 4px;
+    }
+
+    .roblox-stat { font-size: 11px; color: var(--muted); }
+    .roblox-stat span { color: var(--text); font-weight: 600; }
+
+    /* social links */
+    .socials {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+      gap: 8px;
+    }
+
+    .social-btn {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .social-btn:hover {
+      transform: translateY(-3px) scale(1.05);
+      border-color: rgba(255,255,255,0.15);
+      background: var(--card-hover);
+    }
+
+    /* views counter */
+    .views {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 40px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .views-dot { width: 5px; height: 5px; background: var(--muted); border-radius: 50%; opacity: 0.5; }
+
+    /* animations */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(61,220,132,0.4); }
+      50% { box-shadow: 0 0 0 5px rgba(61,220,132,0); }
+    }
+
+    @keyframes musicBar {
+      0%, 100% { transform: scaleY(0.4); }
+      50% { transform: scaleY(1); }
+    }
+
+    @keyframes albumSpin {
+      from { filter: hue-rotate(0deg); }
+      to { filter: hue-rotate(360deg); }
+    }
+
+    @keyframes progressAnim {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
+    .card, .discord-card, .roblox-card, .music-card, .social-btn {
+      animation: fadeUp 0.5s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* stagger children */
+    .grid .card:nth-child(1), .socials .social-btn:nth-child(1) { animation-delay: 0.1s; }
+    .grid .card:nth-child(2), .socials .social-btn:nth-child(2) { animation-delay: 0.15s; }
+    .grid .card:nth-child(3), .socials .social-btn:nth-child(3) { animation-delay: 0.2s; }
+    .grid .card:nth-child(4), .socials .social-btn:nth-child(4) { animation-delay: 0.25s; }
+    .grid .card:nth-child(5), .socials .social-btn:nth-child(5) { animation-delay: 0.3s; }
+    .grid .card:nth-child(6), .socials .social-btn:nth-child(6) { animation-delay: 0.35s; }
+
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+      .grid.three { grid-template-columns: 1fr 1fr; }
+      .username { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Profile -->
+    <div class="profile">
+      <div class="avatar-wrap">
+        <div class="avatar-ring">
+          <div class="avatar-inner">❔</div>
+        </div>
+        <div class="status-dot"></div>
+      </div>
+      <div class="username">yan</div>
+      <div class="bio">prototyping</div>
+      <div class="badges">
+        <span class="badge accent">✦ verified</span>
+        <span class="badge pink">♡ active</span>
+        <span class="badge green">● online</span>
+      </div>
+    </div>
+
+    <!-- Discord -->
+    <div class="section-label">Discord</div>
+    <a href="#" class="discord-card">
+      <div class="discord-avatar">🎮</div>
+      <div class="discord-info">
+        <div class="discord-name">a5yn</div>
+        <div class="discord-status">absolute</div>
+      </div>
+      <div class="discord-badge">Join</div>
+    </a>
+
+    <!-- Now Playing -->
+    <div class="section-label">Now Playing</div>
+    <div class="music-card">
+      <div class="music-top">
+        <div class="music-art">🎵</div>
+        <div class="music-info">
+          <div class="music-track">Song Title Here</div>
+          <div class="music-artist">Artist Name</div>
+        </div>
+        <div class="music-playing">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+    </div>
+
+    <!-- Roblox -->
+    <div class="section-label">Roblox</div>
+    <a href="#" class="roblox-card">
+      <div class="roblox-avatar">🎲</div>
+      <div class="roblox-info">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;">YourRobloxName</div>
+        <div class="roblox-stats">
+          <div class="roblox-stat">Friends <span>000</span></div>
+          <div class="roblox-stat">Followers <span>0.0K</span></div>
+        </div>
+      </div>
+    </a>
+
+    <!-- Quick Links -->
+    <div class="section-label">Links</div>
+    <div class="grid">
+      <a href="#" class="card">
+        <div class="card-icon" style="background:rgba(255,106,176,0.12);">📸</div>
+        <div class="card-title">Instagram</div>
+        <div class="card-sub">@yourhandle</div>
+      </a>
+      <a href="#" class="card">
+        <div class="card-icon" style="background:rgba(124,106,255,0.12);">🎵</div>
+        <div class="card-title">TikTok</div>
+        <div class="card-sub">@yourhandle</div>
+      </a>
+      <a href="#" class="card">
+        <div class="card-icon" style="background:rgba(255,0,0,0.10);">▶️</div>
+        <div class="card-title">YouTube</div>
+        <div class="card-sub">your channel</div>
+      </a>
+      <a href="#" class="card">
+        <div class="card-icon" style="background:rgba(106,255,218,0.10);">🐦</div>
+        <div class="card-title">Twitter / X</div>
+        <div class="card-sub">@yourhandle</div>
+      </a>
+    </div>
+
+    <!-- More socials -->
+    <div class="section-label">More</div>
+    <div class="socials">
+      <a href="#" class="social-btn" title="Twitch">🟣</a>
+      <a href="#" class="social-btn" title="Spotify">🟢</a>
+      <a href="#" class="social-btn" title="Steam">🎮</a>
+      <a href="#" class="social-btn" title="Telegram">✈️</a>
+      <a href="#" class="social-btn" title="Pinterest">📌</a>
+      <a href="#" class="social-btn" title="GitHub">🐙</a>
+    </div>
+
+    <!-- Views -->
+    <div class="views">
+      <div class="views-dot"></div>
+      <span>000 visitors</span>
+      <div class="views-dot"></div>
+    </div>
+
+  </div>
+</body>
+</html>
